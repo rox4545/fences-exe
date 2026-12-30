@@ -1,8 +1,7 @@
 import java.math.BigInteger;
 import java.util.*;
 
-/** BT-2 (ADVANCED) : MRV branching + propagation + conflict-directed backjumping.
- *  Every edge remembers which decision levels caused it (one bit per level). */
+
 public class BT2 extends Solver {
     private byte[] answer;
 
@@ -21,7 +20,7 @@ public class BT2 extends Solver {
         return j.toString();
     }
 
-    /** Returns null when solved, else the conflict set of this subtree. */
+    /** Returns null when solved, else the conflict set of this subtree. *
     private BigInteger dfs(Engine s, int level) {
         Engine.Choice pick = s.pickByPressure();
         int e = pick.edge;
@@ -52,7 +51,7 @@ public class BT2 extends Solver {
             }
             s.undo(mark);
             s.pop();
-            if (!cs.testBit(level)) return cs;          // this level is innocent: skip its other value
+            if (!cs.testBit(level)) return cs;          
             conflictSet = conflictSet.or(cs.andNot(bit));
         }
 
