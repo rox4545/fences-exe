@@ -1,5 +1,4 @@
-/** B&B-1 : depth-first Branch-and-Bound, minimising the number of lines.
- *  A branch is cut when its lower bound is not below the best loop so far. */
+
 public class BB1 extends Solver {
     private int best;
 
