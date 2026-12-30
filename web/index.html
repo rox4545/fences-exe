@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FENCES.EXE — Slitherlink Solver &amp; Visualizer</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-mode="user">
+  <header>
+    <h1>FENCES<span>.EXE</span></h1>
+    <p>Slitherlink solver &amp; visualizer · Design and Analysis of Algorithms lab</p>
+    <nav role="tablist">
+      <button class="tab" role="tab" data-mode="user">USER MODE</button>
+      <button class="tab" role="tab" data-mode="computer">COMPUTER MODE</button>
+    </nav>
+  </header>
+
+  <section class="toolbar">
+    <label>PUZZLE <select id="puzzle"></select></label>
+    <button class="btn" id="custom">LOAD JSON</button>
+    <button class="btn magenta" id="runall">RUN ALL 4</button>
+    <a class="btn" href="debugger.html" id="debuglink">DEBUG BT-1</a>
+  </section>
+
+  <main>
+    <div class="window board-window">
+      <div class="titlebar cyan"><span id="board-title">BOARD</span><i>_</i><i>×</i></div>
+      <div class="body">
+        <div id="banner" class="banner" role="status"></div>
+        <div class="computer-only transport">
+          <div class="controls">
+            <button class="btn lime" id="solve">SOLVE</button>
+            <button class="btn" id="rewind" title="Reset trace">⏮ RESET</button>
+            <button class="btn" id="back" title="Step back (←)">◀ STEP</button>
+            <button class="btn yellow" id="play" title="Play / pause (space)">▶ PLAY</button>
+            <button class="btn" id="step" title="Step forward (→)">STEP ▶</button>
+            <button class="btn" id="end" title="Skip to result">END ⏭</button>
+          </div>
+        </div>
+        <div class="board-wrap">
+          <svg id="board" role="img" aria-label="Slitherlink board"></svg>
+          <div id="busy" hidden></div>
+        </div>
+
+        <div class="controls user-only tools" role="group" aria-label="Edge tool">
+          <button class="btn tool" id="tool-line" data-tool="1" aria-pressed="true" title="Draw line (L)">━ DRAW LINE</button>
+          <button class="btn tool" id="tool-cross" data-tool="2" aria-pressed="false" title="Cross out (X)">✕ CROSS</button>
+        </div>
+        <div class="controls user-only">
+          <button class="btn lime" id="check">✓ CHECK</button>
+          <button class="btn" id="undo">↶ UNDO</button>
+          <button class="btn coral" id="reset-user">RESET</button>
+        </div>
+
+        <div class="computer-only">
+          <div class="sliders">
+            <label>TRACE <input type="range" id="scrub" min="0" value="0"><output id="pos">0 / 0</output></label>
+            <label>SPEED <input type="range" id="speed" min="0" max="100" value="27"><output id="speed-val"></output></label>
+            <label>JUMP TO NEXT
+              <select id="jump">
+                <option value="">choose…</option>
+                <option>BRANCH</option><option>CONFLICT</option><option>BACKTRACK</option><option>BACKJUMP</option>
+                <option>PRUNE</option><option>INCUMBENT</option><option>SOLVED</option>
+              </select>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside>
+      <div class="user-only">
+        <div class="window">
+          <div class="titlebar lime"><span>LIVE CHECK</span><i>_</i><i>×</i></div>
+          <ul class="body checks" id="checks"></ul>
+        </div>
+        <div class="window butter">
+          <div class="titlebar yellow"><span>HOW TO PLAY</span><i>_</i><i>×</i></div>
+          <div class="body">
+            <ol>
+              <li>Each number says how many of its 4 sides carry a line.</li>
+              <li>All lines form <b>one</b> closed loop.</li>
+              <li>No branches, no crossings.</li>
+            </ol>
+            <p>Pick <b>Draw line</b> or <b>Cross</b> below the board (keys L / X), then click or drag edges. Click the same mark again to clear it. Right click uses the other tool. Ctrl+Z: undo.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="computer-only">
+        <div class="window">
+          <div class="titlebar magenta"><span>ALGORITHM</span><i>_</i><i>×</i></div>
+          <div class="body">
+            <div id="algos"></div>
+            <p id="blurb"></p>
+          </div>
+        </div>
+        <div class="metrics">
+          <div class="metric"><span>Nodes expanded</span><b id="m-nodes">—</b></div>
+          <div class="metric"><span>Propagation steps</span><b id="m-props">—</b></div>
+          <div class="metric"><span>Backtracks / jumps</span><b id="m-back">—</b></div>
+          <div class="metric"><span>Prunes</span><b id="m-prunes">—</b></div>
+          <div class="metric"><span>Runtime (ms)</span><b id="m-time">—</b></div>
+          <div class="metric"><span>Moves (edges)</span><b id="m-moves">—</b></div>
+          <div class="metric wide"><span>Optimality</span><b id="m-opt">NOT RUN</b></div>
+        </div>
+        <div class="window">
+          <div class="titlebar coral"><span>TRACE</span><i>_</i><i>×</i></div>
+          <div class="body">
+            <div class="event"><span id="ev-type" class="tag">READY</span><p id="ev-msg" aria-live="polite"></p></div>
+            <h3>DECISION STACK · depth <b id="depth">0</b></h3>
+            <div class="depth"><i id="depthbar"></i></div>
+            <ul id="stack"></ul>
+            <h3>RECENT EVENTS</h3>
+            <ul id="log"></ul>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <section class="window" id="compare">
+    <div class="titlebar yellow"><span>ALGORITHM SHOWDOWN</span><i>_</i><i>×</i></div>
+    <div class="body">
+      <button class="btn magenta" id="runall2">RUN ALL 4 ALGORITHMS</button>
+      <div id="compare-out"></div>
+    </div>
+  </section>
+
+  <dialog id="dialog" class="window">
+    <div class="titlebar cyan"><span>LOAD PUZZLE</span><button id="close-json" aria-label="Close">×</button></div>
+    <div class="body">
+      <p>Rows of clues 0–3. Use <code>-1</code> or <code>null</code> for a blank cell. Up to 12×12.</p>
+      <textarea id="json" rows="12" spellcheck="false" aria-label="Puzzle JSON"></textarea>
+      <p id="json-error" role="alert"></p>
+      <label class="filepick">or open a .json file <input type="file" id="file" accept=".json,application/json"></label>
+      <div class="controls">
+        <button class="btn lime" id="load-json">LOAD</button>
+        <button class="btn" id="cancel-json">CANCEL</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="js/board.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/puzzles.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>

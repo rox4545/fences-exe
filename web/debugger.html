@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BT-1 Debugger — FENCES.EXE</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .debug { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 20px; align-items: start; }
+    .debug .window { margin-bottom: 16px; }
+    .debug #board { max-height: max(300px, calc(100vh - 420px)); }
+    .debug .banner { min-height: 62px; margin-top: 10px; }
+    #code { list-style: none; margin: 0; padding: 6px 0; height: max(300px, calc(100vh - 380px)); overflow: auto; counter-reset: ln; font-size: 13px; }
+    #code li { counter-increment: ln; white-space: pre; padding: 0 8px; border: 2px solid transparent; }
+    #code li::before { content: counter(ln); display: inline-block; width: 28px; color: #8a8370; }
+    #code li.now { background: var(--yellow); border-color: var(--ink); font-weight: 700; }
+    #code li.now.bad { background: var(--magenta); }
+    .state { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    #vars { width: 100%; margin: 0; font-size: 13px; }
+    #vars th, #vars td { padding: 1px 8px; text-align: left; }
+    #calls, #trail { max-height: 150px; overflow: auto; font-size: 12px; margin: 0 0 10px; }
+    @media (max-width: 920px) { .debug, .state { grid-template-columns: minmax(0, 1fr); } }
+  </style>
+</head>
+<body data-mode="computer">
+  <header>
+    <h1>BT-1<span>.DEBUG</span></h1>
+    <p>See which line of code runs, and what it does to the board.</p>
+  </header>
+  <section class="toolbar">
+    <label>PUZZLE <select id="puzzle"></select></label>
+    <button class="btn" id="rewind">⏮ RESTART</button>
+    <button class="btn" id="back">◀ BACK</button>
+    <button class="btn lime" id="step">STEP ▶</button>
+    <button class="btn yellow" id="play">▶ PLAY</button>
+    <button class="btn cyan" id="guess">NEXT GUESS</button>
+    <button class="btn magenta" id="conflict">NEXT CONFLICT</button>
+    <label>SPEED <select id="speed"><option value="1">slow</option><option value="3" selected>medium</option><option value="12">fast</option></select></label>
+  </section>
+  <main class="debug">
+    <div class="window">
+      <div class="titlebar cyan"><span>BOARD</span><i>_</i><i>×</i></div>
+      <div class="body">
+        <svg id="board" role="img" aria-label="Puzzle board"></svg>
+        <div id="note" class="banner" aria-live="polite"></div>
+        <input type="range" id="scrub" min="0" value="0" aria-label="Step position">
+        <div id="pos"></div>
+      </div>
+    </div>
+    <div>
+      <div class="window">
+        <div class="titlebar yellow"><span>CODE (BT1.java)</span><i>_</i><i>×</i></div>
+        <ol id="code"></ol>
+      </div>
+      <div class="window">
+        <div class="titlebar lime"><span>VARIABLES</span><i>_</i><i>×</i></div>
+        <div class="body state">
+          <table id="vars"></table>
+          <div><b>CALL STACK</b><ul id="calls"></ul><b>TRAIL</b><p id="trail"></p></div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script src="js/board.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/puzzles.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/debug-ui.js"></script>
+</body>
+</html>
